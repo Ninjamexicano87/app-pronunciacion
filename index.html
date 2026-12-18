@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pronunciación del inglés</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+    background: #f7f7f8;
+    color: #1a1a1a;
+  }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  .sub { color: #666; font-size: 14px; margin-bottom: 24px; }
+  textarea {
+    width: 100%;
+    height: 140px;
+    padding: 12px;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    resize: vertical;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  button {
+    margin-top: 12px;
+    padding: 10px 20px;
+    font-size: 15px;
+    background: #1a1a1a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover { background: #333; }
+  #resultado { margin-top: 28px; }
+  .verso {
+    background: white;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .ingles {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .pronun {
+    font-size: 16px;
+    color: #0a7c4a;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<h1>Pronunciación del inglés</h1>
+<p class="sub">Pega la letra de una canción y obtén la pronunciación figurada de cada línea.</p>
+
+<textarea id="entrada" placeholder="Pega aquí la letra..."></textarea>
+<button onclick="procesar()">Generar pronunciación</button>
+<div id="resultado"></div>
+
+<script>
+const diccionario = {
+  "the": "da",
+  "elephant": "elefant",
+  "is": "is",
+  "walking": "uóking",
+  "home": "jom",
+  "i": "ai",
+  "love": "lov",
+  "you": "iu",
+  "your": "ior",
+  "we": "ui",
+  "they": "dei",
+  "them": "dem",
+  "she": "shi",
+  "he": "ji",
+  "her": "jer",
+  "his": "jis",
+  "our": "áuar",
+  "us": "as",
+  "me": "mi",
+  "him": "jim",
+  "and": "an",
+  "a": "e",
+  "to": "tu",
+  "of": "ov",
+  "in": "in",
+  "it": "it",
+  "that": "dat",
+  "this": "dis",
+  "with": "uid",
+  "for": "for",
+  "my": "mai",
+  "heart": "jart",
+  "night": "nait",
+  "light": "lait",
+  "time": "taim",
+  "baby": "beibi",
+  "girl": "guerl",
+  "world": "uérld",
+  "never": "never",
+  "always": "ólueis",
+  "want": "uónt",
+  "need": "nid",
+  "know": "nou",
+  "think": "zink",
+  "because": "bicós",
+  "what": "uót",
+  "when": "uen",
+  "where": "uer",
+  "who": "ju",
+  "why": "uai",
+  "how": "jau",
+  "beautiful": "biútiful",
+  "together": "tuguéder",
+  "forever": "foréver",
+  "dream": "drim",
+  "life": "laif",
+  "feel": "fil",
+  "down": "daun",
+  "up": "ap",
+  "around": "aráund",
+  "away": "auéi",
+  "back": "bak",
+  "day": "dei",
+  "way": "uéi",
+  "say": "sei",
+  "see": "si",
+  "come": "cam",
+  "go": "gou",
+  "make": "meik",
+  "take": "teik",
+  "give": "guiv",
+  "let": "let",
+  "get": "guet",
+  "got": "got",
+  "am": "am",
+  "are": "ar",
+  "was": "uós",
+  "were": "uér",
+  "have": "jav",
+  "has": "jas",
+  "had": "jad",
+  "do": "du",
+  "does": "das",
+  "did": "did",
+  "will": "uil",
+  "would": "uud",
+  "can": "can",
+  "could": "cud",
+  "should": "shud",
+  "just": "yast",
+  "like": "laik",
+  "all": "ol",
+  "so": "sou",
+  "no": "nou",
+  "not": "not",
+  "on": "on",
+  "off": "of",
+  "at": "at",
+  "by": "bai",
+  "from": "from",
+  "out": "aut",
+  "over": "ouver",
+  "under": "ander",
+  "again": "aguen",
+  "still": "stil",
+  "even": "iven",
+  "only": "ounli",
+  "every": "evri",
+  "some": "sam",
+  "more": "mor",
+  "most": "moust",
+  "other": "oder",
+  "than": "dan",
+  "then": "den",
+  "there": "der",
+  "here": "jir",
+  "now": "nau",
+  "before": "bifor",
+  "after": "afder",
+  "everybody": "evribadi",
+  "everything": "evrizing",
+  "nothing": "nazing",
+  "something": "samzing",
+  "someone": "samuan",
+  "one": "uan",
+  "two": "tu",
+  "three": "zri",
+  "four": "for",
+  "five": "faiv",
+  "six": "siks",
+  "seven": "seven",
+  "eight": "eit",
+  "nine": "nain",
+  "ten": "ten",
+  "yes": "yes",
+  "okay": "oukei",
+  "hello": "jelou",
+  "goodbye": "gudbai",
+  "please": "plis",
+  "sorry": "sori",
+  "thank": "zank",
+  "running": "ráning",
+  "eyes": "ais",
+  "mind": "maind",
+  "soul": "soul",
+  "body": "bodi",
+  "hand": "jand",
+  "hands": "jands",
+  "face": "feis",
+  "kiss": "kis",
+  "smile": "smail",
+  "cry": "krai",
+  "laugh": "laf",
+  "run": "ran",
+  "fly": "flai",
+  "sing": "sing",
+  "song": "song",
+  "music": "miúsik",
+  "voice": "vois",
+  "word": "uord",
+  "words": "uords",
+  "story": "stori",
+  "year": "yir",
+  "years": "yirs",
+  "month": "manz",
+  "week": "uik",
+  "hour": "áuar",
+  "minute": "minit",
+  "second": "sécond",
+  "morning": "mórning",
+  "evening": "ívning",
+  "today": "tudéi",
+  "tomorrow": "tumórou",
+  "yesterday": "yésterdei"
+};
+
+function limpiarPalabra(p) {
+  return p.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, "");
+}
+
+function pronunciarPalabra(p) {
+  const limpia = limpiarPalabra(p);
+  if (!limpia) return p;
+
+  if (diccionario[limpia]) {
+    const inicio = p.match(/^[^a-zA-Z']*/)[0];
+    const fin = p.match(/[^a-zA-Z']*$/)[0];
+    return inicio + diccionario[limpia] + fin;
+  }
+
+  return p;
+}
+
+function pronunciarLinea(linea) {
+  return linea
+    .split(/\s+/)
+    .map(pronunciarPalabra)
+    .join(" ");
+}
+
+function procesar() {
+  const texto = document.getElementById("entrada").value;
+  const contenedor = document.getElementById("resultado");
+  contenedor.innerHTML = "";
+
+  const lineas = texto.split("\n").filter(l => l.trim() !== "");
+
+  if (lineas.length === 0) {
+    contenedor.innerHTML = "<p class='sub'>No hay texto para procesar.</p>";
+    return;
+  }
+
+  lineas.forEach(linea => {
+    const div = document.createElement("div");
+    div.className = "verso";
+
+    const ingles = document.createElement("div");
+    ingles.className = "ingles";
+    ingles.textContent = linea;
+
+    const pronun = document.createElement("div");
+    pronun.className = "pronun";
+    pronun.textContent = pronunciarLinea(linea);
+
+    div.appendChild(ingles);
+    div.appendChild(pronun);
+    contenedor.appendChild(div);
+  });
+}
+</script>
+
+</body>
+</html>index.html
